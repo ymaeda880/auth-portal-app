@@ -25,6 +25,8 @@ from __future__ import annotations
 # imports
 # ============================================================
 
+from .route_links import guide_jump_button
+
 from .models import (
     GuideCategory,
     GuideItem,
@@ -80,11 +82,12 @@ AIに対して質問や指示を入力し，チャット形式で回答を得る
 
                 GuideSubSection(
                     title="① AIチャットを開く",
-                    body="""
+                    body=f"""
 【AIチャット】を開きます．
 
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ テキストスタジオ ▶ AIチャット</span><br>
+{guide_jump_button(app_key="text_studio", page_path="18_AIチャット", label="AIチャットを開く")}
 </div>
 """,
                 ),
@@ -194,11 +197,12 @@ AIに質問や指示を入力し，チャット形式で回答を得ることが
             subsections=(
                 GuideSubSection(
                     title="① AIチャット2を開き，会話を選ぶ",
-                    body="""
+                    body=f"""
 【AIチャット2】を開きます．
 
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ テキストスタジオ ▶ AIチャット2</span><br>
+{guide_jump_button(app_key="text_studio", page_path="800_AIチャット2", label="AIチャット2を開く")}
 </div>
 
 【ジョブの設定】で，新しい会話を始めるか，保存済みの会話を選びます．

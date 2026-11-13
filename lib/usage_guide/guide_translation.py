@@ -14,6 +14,8 @@ from __future__ import annotations
 # imports
 # ============================================================
 
+from .route_links import guide_jump_button
+
 from .models import (
     GuideCategory,
     GuideItem,
@@ -68,12 +70,13 @@ ITEM_AI_TRANSLATION = GuideItem(
 
                 GuideSubSection(
                     title="① 翻訳する文章を設定する",
-                    body="""
+                    body=f"""
 翻訳する文章を直接入力するか，文書ファイルを設定します．
 Inboxに保存されている文書を使用することもできます．
 
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ テキストスタジオ ▶ AI翻訳</span><br>
+{guide_jump_button(app_key="text_studio", page_path="AI翻訳", label="AI翻訳を開く")}
 </div>
 """,
                 ),

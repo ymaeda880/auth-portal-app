@@ -84,6 +84,16 @@ PDF_FONT_NAME = "HeiseiKakuGo-W5"
 # - Apple Color Emoji がPDFへ埋め込まれることを防ぐ
 # ============================================================
 
+def _remove_guide_jump_buttons(value: str) -> str:
+    """同じ説明本文を使い、PDFでは画面移動ボタンだけを除く。"""
+    return re.sub(
+        r'<a class="guide-jump-button"[^>]*>.*?</a>\s*',
+        "",
+        value,
+        flags=re.DOTALL,
+    )
+
+
 def _remove_pdf_emoji(
     value: str,
 ) -> str:
@@ -91,7 +101,7 @@ def _remove_pdf_emoji(
     if not value:
         return ""
 
-    text = str(value)
+    text = _remove_guide_jump_buttons(str(value))
 
     emoji_pattern = re.compile(
         "["
@@ -153,7 +163,7 @@ def _html_to_text(
     if not value:
         return ""
 
-    text = str(value)
+    text = _remove_guide_jump_buttons(str(value))
 
     # --------------------------------------------------------
     # 改行になるHTML

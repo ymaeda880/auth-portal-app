@@ -23,6 +23,8 @@ from __future__ import annotations
 # imports
 # ============================================================
 
+from .route_links import guide_jump_button
+
 from .models import (
     GuideCategory,
     GuideItem,
@@ -558,12 +560,13 @@ GuideSection(
 
     GuideSubSection(
         title="① 議事録作成を行う",
-        body="""
+        body=f"""
 
 【逐語録】から【議事録】が作成されます．
 
 <div class="guide-note">
-<span class="guide-route">ポータル ▶ ミニッツメーカー ▶ 議事録作成</span><br><br>
+<span class="guide-route">ポータル ▶ ミニッツメーカー ▶ 議事録作成</span><br>
+{guide_jump_button(app_key="minutes", page_path="議事録作成", label="議事録作成を開く")}<br>
 
 <span class="guide-small">
 議事録の種類などを選択します．
@@ -660,11 +663,12 @@ ITEM_BULK_VERBATIM_TRANSCRIPT = GuideItem(
                 # ------------------------------------------------
                 GuideSubSection(
                     title="① 音逐語録一括作成2を開く",
-                    body="""
+                    body=f"""
 ポータルから【ミニッツメーカー】を開き，【音逐語録一括作成2】を選択します．
 
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ ミニッツメーカー ▶ 音逐語録一括作成2</span><br>
+{guide_jump_button(app_key="minutes", page_path="逐語録一括作成2", label="音逐語録一括作成2を開く")}
 </div>
 """,
                 ),
@@ -819,11 +823,12 @@ ITEM_BULK_MEETING_SUMMARY = GuideItem(
                 # ------------------------------------------------
                 GuideSubSection(
                     title="① 一括文字起こし・全体要約を開く",
-                    body="""
+                    body=f"""
 ポータルから【ミニッツメーカー】を開き，【一括文字起こし・全体要約】を選択します．
 
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ ミニッツメーカー ▶  一括文字起こし・全体要約</span><br>
+{guide_jump_button(app_key="minutes", page_path="一括文字起こし", label="一括文字起こし・全体要約を開く")}
 </div>
 """,
                 ),

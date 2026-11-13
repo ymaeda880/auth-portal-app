@@ -82,7 +82,7 @@ set_navigation_debug_general_user(
 # ============================================================
 # navigation
 # ============================================================
-pg = st.navigation(
+pg = st.navigation(clean_navigation_groups(
     {
         f"{NAV_HOME_ICON}": nav_group(
             [
@@ -120,11 +120,14 @@ pg = st.navigation(
         # ],
 
 
-        f"{NAV_CONSTRUCTION_ICON} メモ（作成中）": [
-            st.Page("pages/05_メモ一覧・検索.py", title="メモ一覧・検索", icon="🔎", url_path="05_memo_search"),
-            st.Page("pages/07_メモ作成・編集.py", title="メモ作成・編集", icon="✏️", url_path="07_memo_edit"),
-            st.Page("pages/09_AIメモ.py", title="AIメモ", icon="🤖", url_path="09_ai_memo"),
-        ],
+        f"{NAV_CONSTRUCTION_ICON} メモ（作成中）": nav_group(
+            [
+                st.Page("pages/05_メモ一覧・検索.py", title="メモ一覧・検索", icon="🔎", url_path="05_memo_search"),
+                st.Page("pages/07_メモ作成・編集.py", title="メモ作成・編集", icon="✏️", url_path="07_memo_edit"),
+                st.Page("pages/09_AIメモ.py", title="AIメモ", icon="🤖", url_path="09_ai_memo"),
+            ],
+            developer_only=True,
+        ),
 
         f"{NAV_PROCESS_ICON} インボックス": [
             st.Page("pages/30_インボックス操作.py", title="インボックス操作", icon="📥", url_path="30_inbox"),
@@ -187,7 +190,7 @@ pg = st.navigation(
             admin_only=True,
         ),
     }
-)
+))
 
 # ============================================================
 # run

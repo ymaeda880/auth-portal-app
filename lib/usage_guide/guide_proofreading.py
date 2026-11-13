@@ -20,6 +20,8 @@ from __future__ import annotations
 # imports
 # ============================================================
 
+from .route_links import guide_jump_button
+
 from .models import (
     GuideCategory,
     GuideItem,
@@ -74,10 +76,11 @@ subsections=(
 # ------------------------------------------------
 GuideSubSection(
 title="① テキストを設定して校正を行う",
-body="""
+body=f"""
 校正する文章をテキストとして入力するか，テキストファイルを設定して【文章校正】を行います．
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ テキストスタジオ ▶ 文章校正</span><br>
+{guide_jump_button(app_key="text_studio", page_path="03_文章校正", label="文章校正を開く")}
 </div>
 """,
 ),
@@ -157,9 +160,10 @@ subsections=(
 # ------------------------------------------------
 GuideSubSection(
 title="① Word文章の校正を行う",
-body="""
+body=f"""
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ テキストスタジオ ▶ Word校正</span><br>
+{guide_jump_button(app_key="text_studio", page_path="12_一括word校正", label="Word校正を開く")}
 </div>
 校正するWord文章を設定して，校正を行う．
 """,
@@ -243,9 +247,10 @@ subsections=(
 # ------------------------------------------------
 GuideSubSection(
 title="① PDF書類を設定して，目次チェックを行う",
-body="""
+body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ テキストスタジオ ▶ 目次チェック</span><br>
+{guide_jump_button(app_key="text_studio", page_path="08_目次チェック", label="目次チェックを開く")}
 </div>
 PDF書類を設定して，目次チェックを行う．
 <div class="guide-warning">
@@ -333,9 +338,10 @@ subsections=(
 # ------------------------------------------------
 GuideSubSection(
 title="① PDF書類を設定して，図表チェックを行う",
-body="""
+body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ テキストスタジオ ▶ 図表チェック</span><br>
+{guide_jump_button(app_key="text_studio", page_path="09_図表チェック", label="図表チェックを開く")}
 </div>
 PDF書類を設定して，図表チェックを行う．
 <div class="guide-warning">
@@ -433,9 +439,10 @@ subsections=(
 # ------------------------------------------------
 GuideSubSection(
 title="① PDF書類を設定し，図表チェックを行って，JSONLファイルを作成する．",
-body="""
+body=f"""
 <div class="guide-note">
-    <span class="guide-route">ポータル ▶ テキストスタジオ ▶ 図表チェック</span><br>
+    <span class="guide-route">ポータル ▶ テキストスタジオ ▶ AI図表チェック</span><br>
+{guide_jump_button(app_key="text_studio", page_path="14_AI図表チェック", label="AI図表チェックを開く")}
 </div>
 PDF書類を設定して，図表チェックを行う．
 JSONLファイルが自動的に内部保存される．

@@ -26,6 +26,8 @@ from __future__ import annotations
 # imports
 # ============================================================
 
+from .route_links import guide_jump_button
+
 from .models import (
     GuideCategory,
     GuideItem,
@@ -80,11 +82,12 @@ ITEM_IMAGE_GENERATION = GuideItem(
 
                 GuideSubSection(
                     title="① 作成したい画像の内容を入力する",
-                    body="""
+                    body=f"""
 作成したい画像の内容を【生成プロンプト】に入力します．
 
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ イメージメーカー ▶ 画像生成</span><br>
+{guide_jump_button(app_key="image_maker", page_path="22_画像生成", label="画像生成を開く")}
 </div>
 """,
                 ),
@@ -207,11 +210,12 @@ ITEM_IMAGE_EDIT = GuideItem(
 
                 GuideSubSection(
                     title="① 修正する画像を設定する",
-                    body="""
+                    body=f"""
 修正する画像をアップロードするか，Inboxから画像を選択して設定します．
 
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ イメージメーカー ▶ 画像修正</span><br>
+{guide_jump_button(app_key="image_maker", page_path="23_画像修正", label="画像修正を開く")}
 </div>
 """,
                 ),
@@ -333,11 +337,12 @@ ITEM_IMAGE_USAGE_HISTORY = GuideItem(
 
                 GuideSubSection(
                     title="① 利用履歴を開く",
-                    body="""
+                    body=f"""
 【利用履歴】を開きます．
 
 <div class="guide-note">
 <span class="guide-route">ポータル ▶ イメージメーカー ▶ 利用履歴</span><br>
+{guide_jump_button(app_key="image_maker", page_path="30_利用履歴", label="利用履歴を開く")}
 </div>
 """,
                 ),

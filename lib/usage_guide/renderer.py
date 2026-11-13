@@ -158,6 +158,23 @@ def _render_usage_guide_css() -> None:
 }
 
 /* ==========================================================
+   子タブ：未選択の背景色
+   ========================================================== */
+
+[class*="st-key-usage_item_"] button[data-testid="stBaseButton-secondary"] {
+    background-color: #FFF0D9;
+    border-color: #E8B878;
+    color: #5B3A1A;
+}
+
+/* マウスを重ねたときは、少し濃いオレンジ色 */
+[class*="st-key-usage_item_"] button[data-testid="stBaseButton-secondary"]:hover {
+    background-color: #FFE2B8;
+    border-color: #D99A45;
+    color: #5B3A1A;
+}
+
+/* ==========================================================
    小項目右側の説明
    ========================================================== */
 

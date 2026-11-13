@@ -23,12 +23,53 @@ from __future__ import annotations
 # imports
 # ============================================================
 
+from html import escape
+
+from .route_links import JUMP_BUTTON_STYLE, guide_jump_button
+
 from .models import (
     GuideCategory,
     GuideItem,
     GuideSection,
     GuideSubSection,
 )
+
+
+# ============================================================
+# 開き方ボタンの有効・無効設定
+# ============================================================
+
+# project_hub_app/app.py で developer_only=True の対象は、完成まで移動を止める。
+# 完成した機能だけ False → True に変更すると、そのボタンの移動を有効にできる。
+# 一般ユーザーにも公開する際は、移動先 app.py の developer_only も解除する。
+# この辞書にないページのボタンは、通常どおり有効にする。
+PROJECT_HUB_JUMP_ENABLED = {
+    "30_契約書キーワード検索": False,
+    "240_契約書閲覧": False,
+}
+
+
+def _project_hub_jump_button(*, page_path: str, label: str) -> str:
+    """共通ボタンを使い、準備中のページだけリンクを持たない表示にする。"""
+    if PROJECT_HUB_JUMP_ENABLED.get(page_path, True):
+        return guide_jump_button(
+            app_key="project_hub",
+            page_path=page_path,
+            label=label,
+        )
+
+    # href を付けないため、クリックやキーボード操作で移動することはない。
+    # 共通ボタンの寸法を保ち、準備中であることを灰色と文言で示す。
+    disabled_style = (
+        JUMP_BUTTON_STYLE
+        + "background-color:#E5E7EB;border-color:#CBD5E1;"
+        + "color:#64748B;cursor:not-allowed;"
+    )
+    caption = escape(f"{label}（準備中）")
+    return (
+        '<span class="guide-jump-button" role="link" aria-disabled="true" '
+        f'style="{disabled_style}">{caption}</span>'
+    )
 
 
 # ============================================================
@@ -62,9 +103,10 @@ ITEM_REPORT_CHATBOT = GuideItem(
 
         GuideSection(
             title="開き方",
-            body="""
+            body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ プロジェクト・ハブ ▶ 報告書 chatbot</span><br>
+{_project_hub_jump_button(page_path="12_報告書bot", label="報告書 chatbotを開く")}
 </div>
 """,
 
@@ -138,9 +180,10 @@ ITEM_REPORT_EVIDENCE = GuideItem(
 
         GuideSection(
             title="開き方",
-            body="""
+            body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ プロジェクト・ハブ ▶ 根拠報告書閲覧</span><br>
+{_project_hub_jump_button(page_path="52_根拠報告書閲覧", label="根拠報告書閲覧を開く")}
 </div>
 """,
 
@@ -200,9 +243,10 @@ ITEM_PROJECT_KEYWORD_SEARCH = GuideItem(
 
         GuideSection(
             title="開き方",
-            body="""
+            body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ プロジェクト・ハブ ▶ プロジェクトキーワード検索</span><br>
+{_project_hub_jump_button(page_path="15_プロジェクトキーワード検索", label="プロジェクトキーワード検索を開く")}
 </div>
 """,
 
@@ -262,9 +306,10 @@ ITEM_REPORT_KEYWORD_SEARCH = GuideItem(
 
         GuideSection(
             title="開き方",
-            body="""
+            body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ プロジェクト・ハブ ▶ 報告書キーワード検索</span><br>
+{_project_hub_jump_button(page_path="22_報告書キーワード検索", label="報告書キーワード検索を開く")}
 </div>
 """,
 
@@ -324,9 +369,10 @@ ITEM_CONTRACT_KEYWORD_SEARCH = GuideItem(
 
         GuideSection(
             title="開き方",
-            body="""
+            body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ プロジェクト・ハブ ▶ 契約書キーワード検索</span><br>
+{_project_hub_jump_button(page_path="30_契約書キーワード検索", label="契約書キーワード検索を開く")}
 </div>
 """,
 
@@ -385,9 +431,10 @@ ITEM_REPORT_VIEW = GuideItem(
 
         GuideSection(
             title="開き方",
-            body="""
+            body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ プロジェクト・ハブ ▶ 報告書閲覧</span><br>
+{_project_hub_jump_button(page_path="210_報告書閲覧", label="報告書閲覧を開く")}
 </div>
 """,
 
@@ -446,9 +493,10 @@ ITEM_CONTRACT_VIEW = GuideItem(
 
         GuideSection(
             title="開き方",
-            body="""
+            body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ プロジェクト・ハブ ▶ 契約書閲覧</span><br>
+{_project_hub_jump_button(page_path="240_契約書閲覧", label="契約書閲覧を開く")}
 </div>
 """,
 
@@ -508,9 +556,10 @@ ITEM_PROJECT_LIST = GuideItem(
 
         GuideSection(
             title="開き方",
-            body="""
+            body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ プロジェクト・ハブ ▶ プロジェクト一覧</span><br>
+{_project_hub_jump_button(page_path="140_プロジェクト一覧", label="プロジェクト一覧を開く")}
 </div>
 """,
 
@@ -565,9 +614,10 @@ ITEM_PDF_AI_CHAT = GuideItem(
         ),
         GuideSection(
             title="開き方",
-            body="""
+            body=f"""
 <div class="guide-note">
     <span class="guide-route">ポータル ▶ プロジェクト・ハブ ▶ 報告書・契約書AIチャット</span><br>
+{_project_hub_jump_button(page_path="700_pdfAIChat", label="報告書・契約書AIチャットを開く")}
 </div>
 
 ポータルの「アプリケーション一覧」から【プロジェクト・ハブ】を開き，
