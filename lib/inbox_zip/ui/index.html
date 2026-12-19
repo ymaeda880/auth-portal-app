@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;color:var(--ink,#253b41)}
+p{margin:0 0 10px;font-size:13px}h3{margin:0 0 6px;font-size:15px}section+section{border-top:1px solid #82979a60;margin-top:16px;padding-top:14px}
+button{word-break:keep-all;overflow-wrap:anywhere;display:block;width:100%;padding:9px 4px;font:inherit;font-weight:600;border-radius:8px;border:1px solid #19716a;background:#15665f;color:white;cursor:pointer}
+@media(max-width:180px){button{font-size:13px}}
+button:hover{background:#10514b}button:disabled{opacity:.5;cursor:default}
+input{width:100%;margin:0 0 9px;font:inherit;font-size:12px}input::file-selector-button{border:1px solid #899d9e;border-radius:6px;background:transparent;color:inherit;padding:7px;cursor:pointer}
+#status:not(:empty){margin-top:12px;font-size:13px;overflow-wrap:anywhere;border-left:3px solid #279688;padding:6px 8px;background:#6eb2a718}
+#status.error{border-color:#cd5945;background:#ca613519}progress{width:100%;accent-color:#15665f}
+</style></head>
+<body>
+<section><h3>パソコンに保存</h3>
+<button id="backup">全ファイルを<wbr>ZIPでダウンロード</button></section>
+<section><h3>ZIPから復元</h3>
+<p>ご本人が保存したZIPを選択してください。インボックスにないファイルだけを復元します。</p>
+<input id="file" type="file" accept=".zip" aria-label="復元するZIPファイル">
+<button id="restore" disabled>存在しないファイルを復元</button></section>
+<div id="status" role="status"></div><progress hidden max="100"></progress>
+<script>
+const $=id=>document.getElementById(id),progress=document.querySelector('progress');
+const send=(type,fields={})=>parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...fields},'*');
+let cfg,busy=false;
+addEventListener('message',e=>{
+ if(e.source!==parent||e.data.type!=='streamlit:render')return;
+ cfg=e.data.args;
+ if(e.data.theme)document.body.style.setProperty('--ink',e.data.theme.textColor);
+});
+new ResizeObserver(()=>send('setFrameHeight',{height:document.body.offsetHeight+10})).observe(document.body);
+send('componentReady',{apiVersion:1});
+function status(text,error=false){
+ $('status').textContent=text;$('status').className=error?'error':'';
+}
+function buttons(){
+ $('file').disabled=$('backup').disabled=busy;
+ $('restore').disabled=busy||!$('file').files.length;
+}
+$('file').onchange=()=>{buttons();status('')};
+async function post(action,params={},body){
+ const response=await fetch(cfg.endpoint+action+'?'+new URLSearchParams(params),{
+  method:'POST',headers:{'X-Inbox-Session':cfg.token},body,credentials:'same-origin'
+ });
+ if(!response.ok){
+  const msg={403:'ログイン状態を確認し、ページを開き直してください。',404:'転送の期限が切れました。もう一度お試しください。',409:'ほかの転送処理が完了してから再実行してください。',413:'転送サイズが上限を超えています。',507:'ZIPを一時保存するサーバーの空き容量が不足しています。'};
+  throw Object.assign(new Error(msg[response.status]||'転送に失敗しました。接続と空き容量を確認してください。'),{code:response.status});
+ }
+ return response.json();
+}
+async function run(file){
+ if(busy||!cfg)return;
+ busy=true;buttons();progress.hidden=false;progress.removeAttribute('value');
+ let id,uploading=false;
+ try{
+  if(file&&!file.size)throw Error('ファイルが空です。');
+  status(file?'アップロードを開始します…':'ZIPを作成しています…');
+  id=(await post(file?'upload':'backup',file?{size:file.size}:{})).id;
+  if(file){
+   uploading=true;
+   let offset=0,chunk=cfg.chunk;
+   while(offset<file.size){
+    try{
+     const out=await post('chunk',{id,offset},file.slice(offset,offset+chunk));
+     offset=out.offset;
+    }catch(e){if(e.code===413&&chunk>524288){chunk/=2;continue}throw e}
+    progress.value=100*offset/file.size;status('アップロード中　'+Math.floor(progress.value)+'%');
+   }
+   uploading=false;progress.removeAttribute('value');status('ZIPを確認しています…');
+   await post('restore',{id});
+  }
+  for(;;){
+   const result=await post('status',{id});
+   if(result.phase==='error')throw Error(result.message);
+   if(result.phase==='ready'){
+    const a=document.createElement('a');a.href=cfg.endpoint+'download?id='+encodeURIComponent(id);
+    a.download='';document.body.append(a);a.click();a.remove();
+    status(result.count+'件のZIPのダウンロードを開始しました。'+(result.missing?'原本が見つからないため除外した項目が'+result.missing+'件あります。':''),!!result.missing);
+    break;
+   }
+   if(result.phase==='restored'){
+    $('file').value='';
+    status('復元 '+result.count+'件 ／ 既存 '+result.skipped+'件'+(result.conflicts?' ／ 内容が異なるため除外 '+result.conflicts+'件':'')+'。検索条件によっては一覧に表示されません。',!!result.conflicts);
+    send('setComponentValue',{value:{id},dataType:'json'});break;
+   }
+   status(result.message);await new Promise(resolve=>setTimeout(resolve,750));
+  }
+ }catch(e){
+  if(uploading)post('cancel',{id}).catch(()=>{});
+  status(e.message,true);
+ }finally{busy=false;buttons();progress.hidden=true}
+}
+$('backup').onclick=()=>run(null);
+$('restore').onclick=()=>{const f=$('file').files[0];if(f)run(f)};
+</script></body></html>

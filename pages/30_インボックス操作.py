@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
-# auth_portal_app/pages/30_インボックス操作.py
+# projects/auth_portal_project/auth_portal_app/pages/30_インボックス操作.py
+# インボックスの検索・個別操作と、サイドバーの全件ZIP保存・緊急復元。通常保存の上限は維持する。
 
 from __future__ import annotations
 
@@ -111,6 +111,7 @@ from lib.explanation.exp_inbox import (
 # ============================================================
 # app/lib 側 UI 部品
 # ============================================================
+from lib.inbox_zip.transfer import render_sidebar
 from lib.inbox_preview.thumb_grid import render_page_thumb_grid
 from lib.inbox_preview.selection import resolve_selected_item
 from lib.inbox_preview.actions import render_item_actions
@@ -185,13 +186,20 @@ ensure_last_viewed_db(lv_db)
 quota = quota_bytes_for_user(sub)
 usage = folder_size_bytes(paths["root"])
 
+# 検索結果が空でも復元できるよう、一覧の絞り込みより先に表示する。
+render_sidebar(paths["root"], items_db, sub, quota)
+
 
 # ============================================================
 # ログイン
 # ============================================================
 left, right = st.columns([2, 1])
 with left:
-    st.info(f"現在の使用量: {bytes_human(usage)} / 上限: {bytes_human(quota)}")
+    if usage >= quota:
+        st.warning(f"使用量 {bytes_human(usage)} ／ 通常保存の上限 {bytes_human(quota)}。"
+                   "空き容量を確保するまで、新規保存や他のユーザーからの受け取りはできません。ZIPの保存・復元は可能です。")
+    else:
+        st.info(f"現在の使用量: {bytes_human(usage)} / 通常保存の上限: {bytes_human(quota)}")
 with right:
     st.success(f"✅ ログイン中: **{sub}**")
 
